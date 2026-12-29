@@ -15,6 +15,10 @@
     pickState: { forStudio: false, selected: new Set() },
     _activeRichEl: null,
     _editingFracNode: null,
+    _mathRange: null,
+    _mathTab: 'ops',
+    _mathBuilderTab: 'frac',
+    _mathKeepOpen: false,
 
     // ========================================================================
     // XEM TRƯỚC CÂU HỎI Y NHƯ GÓC NHÌN HỌC SINH
@@ -619,6 +623,7 @@
 
     renderStudio() {
       if (!this.studio) return;
+      U.clearSavedRanges();
       if (this.studio.mode === "EXAM") {
         const totalPts = this.studio.questions.reduce(function (s, q) { return s + Number(q.points || 10); }, 0);
         document.getElementById("st-q-total").textContent = this.studio.questions.length;
@@ -668,9 +673,7 @@
               <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
                 <input type="file" accept="image/*" id="st-mcq-f-${oi}" class="hidden" onchange="App.studioUploadImg(this, 'mcq', ${oi})" />
                 <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('st-mcq-f-${oi}').click()">🖼 Ảnh</button>
-                <button type="button" class="btn btn-blue-soft btn-sm" onclick="App.openFractionPopup('mcq', ${oi})">➗ Phân số</button>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="App.insertUnitIntoRich('st-mcq-ed-${oi}','cm²','mcq',${oi})">cm²</button>
-                <button type="button" class="btn btn-ghost btn-sm" onclick="App.insertUnitIntoRich('st-mcq-ed-${oi}','cm³','mcq',${oi})">cm³</button>
+                <button type="button" class="btn btn-blue-soft btn-sm" onmousedown="event.preventDefault()" onclick="App.openMathPalette('mcq', ${oi})">∑ Công thức Toán</button>
                 <input type="text" value="${U.esc(o.img)}" placeholder="Link ảnh..." style="flex:1 1 110px; min-height:34px; padding:5px 8px; font-size:0.78rem;" onchange="App.studioSetOptImg(${oi}, this.value)" />
               </div>
             </div>`;
@@ -742,7 +745,7 @@
                   <div style="display:flex; gap:5px; margin-top:5px;">
                     <input type="file" accept="image/*" id="st-ml-${pi}" class="hidden" onchange="App.studioUploadImg(this,'ml',${pi})" />
                     <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('st-ml-${pi}').click()">🖼 Ảnh</button>
-                    <button type="button" class="btn btn-blue-soft btn-sm" onclick="App.openFractionPopup('ml', ${pi})">➗</button>
+                    <button type="button" class="btn btn-blue-soft btn-sm" title="Chèn công thức & ký hiệu Toán" onmousedown="event.preventDefault()" onclick="App.openMathPalette('ml', ${pi})">∑ Toán</button>
                     <input type="text" value="${U.esc(l.img)}" placeholder="Link ảnh..." style="min-height:32px;padding:4px 8px;font-size:0.78rem;" onchange="App.studioUpdateMatch(${pi},'l','img',this.value)" />
                   </div>
                 </div>
@@ -754,7 +757,7 @@
                   <div style="display:flex; gap:5px; margin-top:5px;">
                     <input type="file" accept="image/*" id="st-mr-${pi}" class="hidden" onchange="App.studioUploadImg(this,'mr',${pi})" />
                     <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('st-mr-${pi}').click()">🖼 Ảnh</button>
-                    <button type="button" class="btn btn-blue-soft btn-sm" onclick="App.openFractionPopup('mr', ${pi})">➗</button>
+                    <button type="button" class="btn btn-blue-soft btn-sm" title="Chèn công thức & ký hiệu Toán" onmousedown="event.preventDefault()" onclick="App.openMathPalette('mr', ${pi})">∑ Toán</button>
                     <input type="text" value="${U.esc(r.img)}" placeholder="Link ảnh..." style="min-height:32px;padding:4px 8px;font-size:0.78rem;" onchange="App.studioUpdateMatch(${pi},'r','img',this.value)" />
                   </div>
                 </div>
@@ -801,13 +804,13 @@
                 <div style="display:flex; gap:4px; align-items:center;">
                   <div class="rich-opt-editor" id="st-pg-${pi}-0" contenteditable="true" data-placeholder="Biểu thức / Số 1"
                     onclick="App.handleRichWidgetClick(event,'pg0',${pi})" oninput="App.syncPairGridRich(${pi},0,this)">${U.deserializeToRichHtml(a.text)}</div>
-                  <button type="button" class="btn btn-blue-soft btn-icon" title="Chèn phân số" onclick="App.openFractionPopup('pg0',${pi})">➗</button>
+                  <button type="button" class="btn btn-blue-soft btn-icon" title="Công thức & ký hiệu Toán" onmousedown="event.preventDefault()" onclick="App.openMathPalette('pg0',${pi})">∑</button>
                 </div>
                 <div style="text-align:center; font-weight:800; color:var(--primary);">=</div>
                 <div style="display:flex; gap:4px; align-items:center;">
                   <div class="rich-opt-editor" id="st-pg-${pi}-1" contenteditable="true" data-placeholder="Biểu thức / Số 2"
                     onclick="App.handleRichWidgetClick(event,'pg1',${pi})" oninput="App.syncPairGridRich(${pi},1,this)">${U.deserializeToRichHtml(b.text)}</div>
-                  <button type="button" class="btn btn-blue-soft btn-icon" title="Chèn phân số" onclick="App.openFractionPopup('pg1',${pi})">➗</button>
+                  <button type="button" class="btn btn-blue-soft btn-icon" title="Công thức & ký hiệu Toán" onmousedown="event.preventDefault()" onclick="App.openMathPalette('pg1',${pi})">∑</button>
                 </div>
                 <button type="button" class="btn btn-danger-soft btn-icon" onclick="App.studioRemovePairGrid(${pi})">✕</button>
               </div>`;
@@ -830,7 +833,7 @@
                   <div class="rich-opt-editor" id="st-og-${oi}" contenteditable="true" style="margin-top:12px;" data-placeholder="Giá trị thứ ${oi + 1}"
                     onclick="App.handleRichWidgetClick(event,'og',${oi})" oninput="App.syncOrderGridRich(${oi},this)">${U.deserializeToRichHtml(it.text)}</div>
                   <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
-                    <button type="button" class="btn btn-blue-soft btn-sm" onclick="App.openFractionPopup('og',${oi})">➗ Phân số</button>
+                    <button type="button" class="btn btn-blue-soft btn-sm" onmousedown="event.preventDefault()" onclick="App.openMathPalette('og',${oi})">∑ Công thức Toán</button>
                     <button type="button" class="btn btn-danger-soft btn-sm" onclick="App.studioRemoveOrderGrid(${oi})">Xóa</button>
                   </div>
                 </div>`;
@@ -884,14 +887,8 @@
               <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('st-prompt-file').click()">🖼 Thêm ảnh</button>
               <button type="button" class="btn btn-ghost btn-sm" onclick="App.studioPromptLinkImg()">🔗 Link ảnh</button>
               <button type="button" class="btn btn-ghost btn-sm" onclick="App.studioPromptAudio()">🔊 Audio</button>
-              <button type="button" class="btn btn-blue-soft btn-sm" onclick="App.openFractionPopup('prompt', 0)">➗ Chèn Phân số</button>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="App.insertUnitIntoRich('st-prompt-ed','cm²','prompt',0)">cm²</button>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="App.insertUnitIntoRich('st-prompt-ed','dm²','prompt',0)">dm²</button>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="App.insertUnitIntoRich('st-prompt-ed','m²','prompt',0)">m²</button>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="App.insertUnitIntoRich('st-prompt-ed','cm³','prompt',0)">cm³</button>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="App.insertUnitIntoRich('st-prompt-ed','dm³','prompt',0)">dm³</button>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="App.insertUnitIntoRich('st-prompt-ed','m³','prompt',0)">m³</button>
-              ${(q.type === 'fill' || q.type === 'word_bank') ? `<button type="button" class="btn btn-accent btn-sm" onclick="App.insertBlankIntoPrompt()">+ Chèn ô trống</button>` : ''}
+              <button type="button" class="btn btn-blue-soft btn-sm" onmousedown="event.preventDefault()" onclick="App.openMathPalette('prompt', 0)">∑ Công thức Toán</button>
+              ${(q.type === 'fill' || q.type === 'word_bank') ? `<button type="button" class="btn btn-accent btn-sm" onmousedown="event.preventDefault()" onclick="App.insertBlankIntoPrompt()">+ Chèn ô trống</button>` : ''}
             </div>
           </div>
 
@@ -956,24 +953,141 @@
       return null;
     },
 
-    // Chèn ký tự mũ thật (cm², dm², m², cm³, dm³, m³) ngay tại con trỏ!
-    insertUnitIntoRich(elId, unitText, target, idx) {
-      const el = document.getElementById(elId);
-      if (!el) return;
-      U.insertNodeAtCaret(el, U.esc(unitText));
-      this.syncTargetByKey(target, idx, el);
+    // Danh mục đầy đủ ký hiệu & đơn vị Toán Tiểu học (Lớp 1 -> Lớp 5)
+    MATH_GROUPS: {
+      ops: {
+        label: "Phép tính & So sánh",
+        items: ["+", "−", "×", "÷", "=", "≠", "<", ">", "≤", "≥", "±", "≈", "…", "(", ")", "⋮"]
+      },
+      area_vol: {
+        label: "Diện tích & Thể tích",
+        items: ["mm²", "cm²", "dm²", "m²", "dam²", "hm²", "km²", "ha", "mm³", "cm³", "dm³", "m³", "l", "ml"]
+      },
+      measure: {
+        label: "Độ dài • Khối lượng • Thời gian",
+        items: ["mm", "cm", "dm", "m", "dam", "hm", "km", "g", "dag", "hg", "kg", "yến", "tạ", "tấn", "giờ", "phút", "giây", "thế kỉ"]
+      },
+      geo: {
+        label: "Hình học • Góc • %",
+        items: ["°", "°C", "%", "∠", "⊥", "∥", "△", "□", "○", "π", "R", "d", "S", "P", "V"]
+      },
+      power_roman: {
+        label: "Số mũ & Số La Mã",
+        items: ["⁰", "¹", "²", "³", "⁴", "⁵", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XV", "XX"]
+      }
     },
 
-    // Chèn ô trống trực quan ngay tại con trỏ (không chữ "Ô 1")
+    // Chèn ô trống trực quan NGAY TẠI VỊ TRÍ CON TRỎ CHUỘT (không bao giờ nhảy lên đầu câu)
     insertBlankIntoPrompt() {
       const el = document.getElementById("st-prompt-ed");
       if (!el) return;
-      U.insertNodeAtCaret(el, '<span class="blank-widget" contenteditable="false" title="Vị trí chỗ trống"></span>');
+      const saved = U.saveCaret(el) || U.getSavedRange(el);
+      U.insertNodeAtCaret(el, '<span class="blank-widget" contenteditable="false" title="Vị trí chỗ trống"></span>', saved, true);
       this.syncPromptRich(el);
       this.renderStudio();
     },
 
-    // Nháy vào 1 phân số ngay trong ô soạn -> mở popup sửa Tử số / Mẫu số trực tiếp!
+    // Mở Bảng Công thức & Ký hiệu Toán Tiểu học (lưu cứng vị trí con trỏ trước khi mở modal!)
+    openMathPalette(target, idx) {
+      const editorEl = this.getRichElByTarget(target, idx);
+      this._fracTarget = { target: target, idx: idx };
+      this._editingFracNode = null;
+      this._mathRange = editorEl ? (U.saveCaret(editorEl) || U.getSavedRange(editorEl)) : null;
+      this.renderMathPaletteModal();
+    },
+
+    renderMathPaletteModal() {
+      const bTab = this._mathBuilderTab || "frac";
+      const cTab = this._mathTab || "ops";
+      const groups = this.MATH_GROUPS;
+      const activeGroup = groups[cTab] || groups.ops;
+
+      this.openModal(`
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0; font-weight:800;">∑ Công thức &amp; Ký hiệu Toán Tiểu học</h3>
+            <div class="brand-sub">Tự động chèn ngay đúng vị trí bạn vừa đặt con trỏ chuột</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="App.closeModal()">Đóng</button>
+        </div>
+
+        <div class="math-builder-box">
+          <div class="math-builder-tabs">
+            <button type="button" class="math-tab-btn ${bTab === 'frac' ? 'active' : ''}" onclick="App._mathBuilderTab='frac'; App.renderMathPaletteModal();">➗ Phân số (a/b)</button>
+            <button type="button" class="math-tab-btn ${bTab === 'mixed' ? 'active' : ''}" onclick="App._mathBuilderTab='mixed'; App.renderMathPaletteModal();">🔢 Hỗn số (c a/b)</button>
+          </div>
+          <div class="math-frac-inline-form">
+            ${bTab === 'mixed' ? `
+              <div>
+                <div class="brand-sub" style="text-align:center; margin-bottom:4px;">Phần nguyên</div>
+                <input type="text" id="mp-whole" class="math-whole-input" value="1" placeholder="1" onkeydown="if(event.key==='Enter'){event.preventDefault();App.insertMathBuilderValue();}" />
+              </div>` : ''}
+            <div class="math-frac-stack">
+              <input type="text" id="mp-num" value="1" placeholder="Tử số" onkeydown="if(event.key==='Enter'){event.preventDefault();App.insertMathBuilderValue();}" />
+              <div class="math-frac-bar"></div>
+              <input type="text" id="mp-den" value="4" placeholder="Mẫu số" onkeydown="if(event.key==='Enter'){event.preventDefault();App.insertMathBuilderValue();}" />
+            </div>
+            <button type="button" class="btn btn-primary" onclick="App.insertMathBuilderValue()">+ Chèn ${bTab === 'mixed' ? 'hỗn số' : 'phân số'}</button>
+          </div>
+        </div>
+
+        <div class="math-cat-tabs">
+          ${Object.entries(groups).map(function (kv) {
+            return `<button type="button" class="math-tab-btn ${cTab === kv[0] ? 'active' : ''}" onclick="App._mathTab='${kv[0]}'; App.renderMathPaletteModal();">${U.esc(kv[1].label)}</button>`;
+          }).join("")}
+        </div>
+
+        <div class="math-sym-grid">
+          ${activeGroup.items.map(function (sym) {
+            return `<button type="button" class="math-sym-btn" onclick="App.insertMathSymbol('${U.esc(sym)}')">${U.esc(sym)}</button>`;
+          }).join("")}
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px; padding-top:10px; border-top:1px solid var(--line);">
+          <label class="remember-label" style="font-size:0.84rem;">
+            <input type="checkbox" ${this._mathKeepOpen ? 'checked' : ''} onchange="App._mathKeepOpen=this.checked" />
+            <span>Giữ mở bảng để chèn liên tiếp nhiều ký hiệu</span>
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="App.closeModal()">Xong</button>
+        </div>
+      `, false);
+    },
+
+    insertMathBuilderValue() {
+      const n = (document.getElementById("mp-num") && document.getElementById("mp-num").value || "").trim();
+      const d = (document.getElementById("mp-den") && document.getElementById("mp-den").value || "").trim();
+      if (!n || !d) return U.showToast("Vui lòng nhập đủ tử số và mẫu số!", "error");
+      const isMixed = this._mathBuilderTab === "mixed";
+      const w = isMixed ? (document.getElementById("mp-whole") && document.getElementById("mp-whole").value || "").trim() : "";
+      if (isMixed && !w) return U.showToast("Vui lòng nhập phần nguyên của hỗn số!", "error");
+
+      const editorEl = this.getRichElByTarget(this._fracTarget.target, this._fracTarget.idx);
+      if (!editorEl) return;
+
+      const fracHtml = '<span class="math-frac-widget" contenteditable="false" data-num="' + U.esc(n) + '" data-den="' + U.esc(d) + '" title="Nháy vào để sửa phân số"><span class="num">' + U.esc(n) + '</span><span class="den">' + U.esc(d) + '</span></span>';
+      const html = isMixed ? (U.esc(w) + fracHtml) : fracHtml;
+
+      U.insertNodeAtCaret(editorEl, html, this._mathRange, true);
+      this._mathRange = U.getSavedRange(editorEl);
+      this.syncTargetByKey(this._fracTarget.target, this._fracTarget.idx, editorEl);
+
+      if (!this._mathKeepOpen) this.closeModal();
+      else U.showToast("Đã chèn " + (isMixed ? w + " " : "") + n + "/" + d + " tại vị trí con trỏ!");
+    },
+
+    insertMathSymbol(sym) {
+      const editorEl = this.getRichElByTarget(this._fracTarget.target, this._fracTarget.idx);
+      if (!editorEl) return;
+      const noSpaceAfter = ["(", "⁰", "¹", "²", "³", "⁴", "⁵", "°"].includes(sym);
+      U.insertNodeAtCaret(editorEl, U.esc(sym), this._mathRange, !noSpaceAfter);
+      this._mathRange = U.getSavedRange(editorEl);
+      this.syncTargetByKey(this._fracTarget.target, this._fracTarget.idx, editorEl);
+
+      if (!this._mathKeepOpen) this.closeModal();
+      else U.showToast("Đã chèn ký hiệu: " + sym);
+    },
+
+    // Nháy trực tiếp vào 1 phân số đã chèn -> mở popup sửa Tử số / Mẫu số nhanh!
     handleRichWidgetClick(e, target, idx) {
       const fracEl = e.target.closest ? e.target.closest(".math-frac-widget") : null;
       if (!fracEl) return;
@@ -987,18 +1101,18 @@
       this._fracTarget = { target: target, idx: idx };
       if (initNum === undefined) this._editingFracNode = null;
       this.openModal(`
-        <h3 style="margin:0 0 8px; font-weight:800;">➗ ${this._editingFracNode ? "Sửa phân số" : "Chèn phân số"}</h3>
+        <h3 style="margin:0 0 8px; font-weight:800;">➗ Sửa phân số</h3>
         <div style="display:flex; align-items:center; justify-content:center; padding:12px 0;">
           <div style="width:120px; display:flex; flex-direction:column; gap:8px; align-items:center;">
-            <input type="text" id="fr-num" value="${U.esc(initNum !== undefined ? initNum : '1')}" style="text-align:center; font-size:1.2rem;" placeholder="Tử số" />
+            <input type="text" id="fr-num" value="${U.esc(initNum !== undefined ? initNum : '1')}" style="text-align:center; font-size:1.2rem;" placeholder="Tử số" onkeydown="if(event.key==='Enter'){event.preventDefault();App.confirmInsertFraction();}" />
             <div style="width:100%; height:3px; background:var(--ink); border-radius:2px;"></div>
-            <input type="text" id="fr-den" value="${U.esc(initDen !== undefined ? initDen : '4')}" style="text-align:center; font-size:1.2rem;" placeholder="Mẫu số" />
+            <input type="text" id="fr-den" value="${U.esc(initDen !== undefined ? initDen : '4')}" style="text-align:center; font-size:1.2rem;" placeholder="Mẫu số" onkeydown="if(event.key==='Enter'){event.preventDefault();App.confirmInsertFraction();}" />
           </div>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
           ${this._editingFracNode ? '<button class="btn btn-danger-soft" onclick="App.deleteEditingFraction()">Xóa phân số</button>' : ''}
           <button class="btn btn-ghost" onclick="App.closeModal()">Hủy</button>
-          <button class="btn btn-primary" onclick="App.confirmInsertFraction()">${this._editingFracNode ? "Cập nhật" : "Chèn vào"}</button>
+          <button class="btn btn-primary" onclick="App.confirmInsertFraction()">Cập nhật</button>
         </div>
       `, true);
       setTimeout(function () { const inp = document.getElementById("fr-num"); if (inp) { inp.focus(); inp.select(); } }, 60);
@@ -1016,7 +1130,7 @@
         this._editingFracNode = null;
       } else if (editorEl) {
         const html = '<span class="math-frac-widget" contenteditable="false" data-num="' + U.esc(n) + '" data-den="' + U.esc(d) + '" title="Nháy vào để sửa phân số"><span class="num">' + U.esc(n) + '</span><span class="den">' + U.esc(d) + '</span></span>';
-        U.insertNodeAtCaret(editorEl, html);
+        U.insertNodeAtCaret(editorEl, html, this._mathRange, true);
       }
       if (editorEl) this.syncTargetByKey(this._fracTarget.target, this._fracTarget.idx, editorEl);
       this.closeModal();

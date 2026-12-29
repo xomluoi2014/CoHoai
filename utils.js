@@ -91,17 +91,78 @@ window.AppUtils = (function () {
     return out.replace(/\u00A0/g, " ").replace(/[ \t]+/g, " ").trim();
   }
 
-  // Chèn 1 phần tử HTML hoặc chữ ngay tại vị trí con trỏ trong contenteditable
-  function insertNodeAtCaret(editorEl, htmlSnippet) {
-    editorEl.focus();
+  // Lưu vết chính xác vị trí con trỏ chuột theo từng ô contenteditable
+  const _savedRanges = {};
+
+  function saveCaret(editorEl) {
+    if (!editorEl || !editorEl.id) return null;
     const sel = window.getSelection();
-    if (!sel || sel.rangeCount === 0 || !editorEl.contains(sel.anchorNode)) {
-      const range = document.createRange();
-      range.selectNodeContents(editorEl);
-      range.collapse(false);
-      sel.removeAllRanges();
-      sel.addRange(range);
+    if (sel && sel.rangeCount > 0) {
+      const r = sel.getRangeAt(0);
+      if (editorEl.contains(r.commonAncestorContainer)) {
+        _savedRanges[editorEl.id] = r.cloneRange();
+        return _savedRanges[editorEl.id];
+      }
     }
+    return _savedRanges[editorEl.id] || null;
+  }
+
+  function getSavedRange(editorEl) {
+    if (!editorEl || !editorEl.id) return null;
+    const r = _savedRanges[editorEl.id];
+    if (r && editorEl.contains(r.commonAncestorContainer)) {
+      return r.cloneRange();
+    }
+    return null;
+  }
+
+  function clearSavedRanges() {
+    Object.keys(_savedRanges).forEach(function (k) { delete _savedRanges[k]; });
+  }
+
+  // Tự động theo dõi mọi di chuyển con trỏ bên trong các ô soạn WYSIWYG
+  document.addEventListener("selectionchange", function () {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const r = sel.getRangeAt(0);
+    let node = r.commonAncestorContainer;
+    if (node && node.nodeType === 3) node = node.parentNode;
+    const ed = node && node.closest ? node.closest(".rich-editor, .rich-opt-editor") : null;
+    if (ed && ed.id && ed.contains(r.commonAncestorContainer)) {
+      _savedRanges[ed.id] = r.cloneRange();
+    }
+  });
+
+  // Chèn 1 phần tử HTML hoặc ký hiệu ngay TẠI ĐÚNG VỊ TRÍ CON TRỎ (không bao giờ nhảy lên đầu câu)
+  function insertNodeAtCaret(editorEl, htmlSnippet, explicitRange, addTrailingSpace) {
+    if (!editorEl) return;
+    if (addTrailingSpace === undefined) addTrailingSpace = true;
+
+    // Chọn Range hợp lệ theo thứ tự ưu tiên: explicitRange -> selection hiện tại -> range đã lưu -> cuối ô
+    let targetRange = null;
+    if (explicitRange && editorEl.contains(explicitRange.commonAncestorContainer)) {
+      targetRange = explicitRange.cloneRange();
+    } else {
+      const curSel = window.getSelection();
+      if (curSel && curSel.rangeCount > 0 && editorEl.contains(curSel.getRangeAt(0).commonAncestorContainer)) {
+        targetRange = curSel.getRangeAt(0).cloneRange();
+      } else {
+        targetRange = getSavedRange(editorEl);
+      }
+    }
+
+    editorEl.focus({ preventScroll: true });
+    const sel = window.getSelection();
+
+    if (!targetRange || !editorEl.contains(targetRange.commonAncestorContainer)) {
+      targetRange = document.createRange();
+      targetRange.selectNodeContents(editorEl);
+      targetRange.collapse(false); // Nếu chưa từng đặt con trỏ -> chèn ở cuối, không chèn ở đầu
+    }
+
+    sel.removeAllRanges();
+    sel.addRange(targetRange);
+
     const range = sel.getRangeAt(0);
     range.deleteContents();
     const temp = document.createElement("span");
@@ -111,16 +172,19 @@ window.AppUtils = (function () {
     while (temp.firstChild) {
       lastNode = frag.appendChild(temp.firstChild);
     }
-    // Thêm 1 dấu cách mảnh phía sau để học sinh/GV gõ tiếp dễ dàng
-    const afterSpace = document.createTextNode("\u00A0");
-    frag.appendChild(afterSpace);
+    if (addTrailingSpace) {
+      lastNode = frag.appendChild(document.createTextNode("\u00A0"));
+    }
     range.insertNode(frag);
 
-    const newRange = document.createRange();
-    newRange.setStartAfter(afterSpace);
-    newRange.collapse(true);
-    sel.removeAllRanges();
-    sel.addRange(newRange);
+    if (lastNode) {
+      const newRange = document.createRange();
+      newRange.setStartAfter(lastNode);
+      newRange.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(newRange);
+      if (editorEl.id) _savedRanges[editorEl.id] = newRange.cloneRange();
+    }
   }
 
   function gradeName(c) { return GRADE_LABEL[c] || c || ""; }
@@ -361,7 +425,7 @@ window.AppUtils = (function () {
     DIFF_LABEL: DIFF_LABEL, MODE_LABEL: MODE_LABEL, REV_LABEL: REV_LABEL, PAIR_COLORS: PAIR_COLORS,
     esc: esc, normalizeUnits: normalizeUnits, renderMath: renderMath, renderRichPrompt: renderRichPrompt,
     deserializeToRichHtml: deserializeToRichHtml, serializeRichEditor: serializeRichEditor,
-    insertNodeAtCaret: insertNodeAtCaret, gradeName: gradeName, subjectName: subjectName, diffName: diffName,
+    saveCaret: saveCaret, getSavedRange: getSavedRange, clearSavedRanges: clearSavedRanges, insertNodeAtCaret: insertNodeAtCaret, gradeName: gradeName, subjectName: subjectName, diffName: diffName,
     showLoader: showLoader, hideLoader: hideLoader, showToast: showToast,
     isSfxEnabled: isSfxEnabled, toggleSfx: toggleSfx, playSfx: playSfx, launchConfetti: launchConfetti,
     getApiUrl: getApiUrl, getStoredToken: getStoredToken, setStoredToken: setStoredToken,
