@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Học Vui Tiểu Học Online — Thi &amp; Luyện Tập</title>
+  <title>Học Vui Tiểu Học Online</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Quicksand:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -12,48 +12,32 @@
 </head>
 <body>
 
-  <!-- ================= 1. CỔNG ĐĂNG NHẬP CHUNG 3 QUYỀN ================= -->
+  <!-- ================= 1. CỔNG ĐĂNG NHẬP ================= -->
   <section id="scr-login" class="login-screen">
     <div class="login-card">
       <div class="login-logo" id="login-logo-box">🌿</div>
       <h1 class="login-title" id="login-site-name">HỌC VUI TIỂU HỌC ONLINE</h1>
-      <p class="login-sub">Thi Online • Violympic / Trạng Nguyên • Bài Tập Về Nhà</p>
+      <p class="login-sub">Thi Online • Luyện Violympic &amp; Trạng Nguyên • Bài Tập Về Nhà</p>
 
       <form id="login-form" onsubmit="event.preventDefault(); App.login();">
         <label class="fl">Tên đăng nhập</label>
-        <input type="text" id="lg-user" autocomplete="username" placeholder="Nhập tài khoản được cấp..." required />
+        <input type="text" id="lg-user" autocomplete="username" placeholder="Nhập tài khoản..." required />
 
         <label class="fl">Mật khẩu</label>
         <input type="password" id="lg-pass" autocomplete="current-password" placeholder="Nhập mật khẩu..." required />
 
-        <button type="submit" class="btn btn-grad" style="width:100%; margin-top:16px;">Đăng nhập hệ thống →</button>
+        <button type="submit" class="btn btn-grad" style="width:100%; margin-top:18px;">Đăng nhập →</button>
       </form>
-
-      <!-- Nút đăng nhập nhanh chỉ hiển thị khi đang ở Chế độ Demo cục bộ -->
-      <div id="demo-quick-box" style="margin-top:12px;">
-        <div class="brand-sub" style="text-align:center; margin-bottom:6px;">Chế độ Demo cục bộ — Chọn nhanh tài khoản mẫu:</div>
-        <div class="form-grid-3" style="gap:7px;">
-          <button type="button" class="btn btn-ghost btn-sm" onclick="App.quickDemoLogin('hs_minhkhoi','Hs@123')">Học sinh</button>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="App.quickDemoLogin('gv_lananh','Gv@123')">Giáo viên</button>
-          <button type="button" class="btn btn-blue-soft btn-sm" onclick="App.quickDemoLogin('admin','Admin@123')">Admin</button>
-        </div>
-      </div>
-
-      <div id="server-mode-banner" class="mode-banner"></div>
-
-      <div style="text-align:center; margin-top:10px;">
-        <button type="button" class="btn btn-ghost btn-sm" onclick="App.openApiSettingsModal()">⚙ Cài đặt đường dẫn Apps Script</button>
-      </div>
     </div>
   </section>
 
-  <!-- ================= 2. PHÂN HỆ HỌC SINH (USER) ================= -->
+  <!-- ================= 2. PHÂN HỆ HỌC SINH ================= -->
   <section id="scr-student" class="bg-radial-soft hidden" style="min-height:100dvh;">
     <header class="topbar">
       <div class="brand">
         <div class="brand-symbol" id="st-logo">🌿</div>
         <div class="brand-text">
-          <div class="brand-name" id="st-site-name">Học Vui Tiểu Học</div>
+          <div class="brand-name" id="st-site-name">Học Vui Tiểu Học Online</div>
           <div class="brand-sub" id="st-user-meta">Học sinh</div>
         </div>
       </div>
@@ -68,28 +52,25 @@
       </div>
     </header>
 
-    <!-- 2A: Danh sách khóa học -->
     <div id="st-pane-hub" class="container">
       <div class="hero-banner">
         <div>
           <h1 id="st-hero-greet">Góc học tập &amp; Luyện thi</h1>
-          <p>Chọn khóa học và chủ đề bên dưới để làm bài. Tiến độ bài làm được tự động lưu nháp liên tục.</p>
+          <p>Chọn khóa học và bài luyện bên dưới để bắt đầu. Bài làm được tự động lưu nháp liên tục.</p>
         </div>
         <span class="pill pill-green" id="st-exp-pill">● Đang hoạt động</span>
       </div>
       <div class="course-grid" id="st-course-grid"></div>
     </div>
 
-    <!-- 2B: Phòng thi 9 dạng -->
     <div id="st-pane-quiz" class="container hidden">
       <div class="card" style="padding:14px 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
         <div style="min-width:0;">
           <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-            <span class="badge b-code" id="qz-code">DE-001</span>
             <span class="badge b-info" id="qz-mode">Ôn luyện</span>
             <span class="badge b-muted" id="qz-rev">Hiện đáp án ngay</span>
           </div>
-          <h2 id="qz-title" style="margin:4px 0 0; font-size:1.12rem; font-weight:800;">Đang tải đề...</h2>
+          <h2 id="qz-title" style="margin:4px 0 0; font-size:1.12rem; font-weight:800;">Đang tải bài...</h2>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
           <span class="pill pill-warn" id="qz-timer">⏱ 20:00</span>
@@ -116,14 +97,13 @@
           <div class="brand-sub" style="margin-top:3px;">Chạm vào số để chuyển câu</div>
           <div class="nav-grid" id="qz-nav-grid"></div>
           <div style="margin-top:14px; padding-top:12px; border-top:1px solid #e5efe0; display:flex; flex-direction:column; gap:8px;">
-            <button class="btn btn-grad" id="qz-submit-side" style="width:100%; font-size:0.92rem; padding:10px;" onclick="App.submitQuiz(false)">✔ Nộp bài &amp; Chấm điểm</button>
-            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="App.exitQuizToHub()">← Quay lại Khóa học</button>
+            <button class="btn btn-grad" id="qz-submit-side" style="width:100%; font-size:0.92rem; padding:10px;" onclick="App.submitQuiz(false)">✔ Nộp bài &amp; Xem điểm</button>
+            <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="App.exitQuizToHub()">← Quay lại</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 2C: Lịch sử điểm -->
     <div id="st-pane-history" class="container hidden">
       <div class="card">
         <h2 class="card-title">Lịch sử làm bài &amp; Kết quả cá nhân</h2>
@@ -132,61 +112,89 @@
     </div>
   </section>
 
-  <!-- ================= 3. PHÂN HỆ GIÁO VIÊN (TEACHER & ADMIN) ================= -->
+  <!-- ================= 3. PHÂN HỆ GIÁO VIÊN ================= -->
   <section id="scr-teacher" class="hidden" style="min-height:100dvh;">
     <header class="topbar" style="border-bottom:2px solid var(--line);">
       <div class="brand">
         <div class="brand-symbol soft">👩‍🏫</div>
         <div class="brand-text">
-          <div class="brand-name">Quản trị Chuyên môn (Giáo viên)</div>
-          <div class="brand-sub" id="tc-user-meta">Giáo viên • 3 Kho Độc Lập</div>
+          <div class="brand-name">Quản trị Chuyên môn</div>
+          <div class="brand-sub" id="tc-user-meta">Giáo viên</div>
         </div>
       </div>
       <div class="topbar-actions">
         <div class="sub-nav">
-          <button class="sub-tab active" id="tc-tab-bank" onclick="App.switchTeacherTab('bank')">1. Kho Câu (<span id="tc-c-q">0</span>)</button>
-          <button class="sub-tab" id="tc-tab-exams" onclick="App.switchTeacherTab('exams')">2. Kho Đề (<span id="tc-c-ex">0</span>)</button>
-          <button class="sub-tab" id="tc-tab-courses" onclick="App.switchTeacherTab('courses')">3. Khóa học (<span id="tc-c-crs">0</span>)</button>
-          <button class="sub-tab" id="tc-tab-classes" onclick="App.switchTeacherTab('classes')">4. Lớp học (<span id="tc-c-cls">0</span>)</button>
-          <button class="sub-tab" id="tc-tab-scores" onclick="App.switchTeacherTab('scores')">5. Bảng điểm</button>
+          <button class="sub-tab active" id="tc-tab-exams" onclick="App.switchTeacherTab('exams')">📋 Bộ đề (<span id="tc-c-ex">0</span>)</button>
+          <button class="sub-tab" id="tc-tab-bank" onclick="App.switchTeacherTab('bank')">🧩 Kho câu hỏi (<span id="tc-c-q">0</span>)</button>
+          <button class="sub-tab" id="tc-tab-courses" onclick="App.switchTeacherTab('courses')">📚 Khóa học (<span id="tc-c-crs">0</span>)</button>
+          <button class="sub-tab" id="tc-tab-classes" onclick="App.switchTeacherTab('classes')">🏫 Lớp học (<span id="tc-c-cls">0</span>)</button>
+          <button class="sub-tab" id="tc-tab-scores" onclick="App.switchTeacherTab('scores')">📊 Bảng điểm</button>
         </div>
-        <button class="btn btn-blue-soft btn-sm hidden" id="tc-back-admin-btn" onclick="App.enterRoleScreen('ADMIN')">🛡 Về Admin</button>
+        <button class="btn btn-accent btn-sm" onclick="App.openExamStudio(null)">✨ Soạn đề mới từ đầu</button>
+        <button class="btn btn-blue-soft btn-sm hidden" id="tc-back-admin-btn" onclick="App.enterRoleScreen('ADMIN')">🛡 Về Quản trị</button>
         <button class="btn btn-danger-soft btn-sm" onclick="App.logout()">Đăng xuất</button>
       </div>
     </header>
 
-    <!-- 3A: Kho 1 - Ngân hàng câu hỏi -->
-    <div id="tc-pane-bank" class="container">
+    <!-- 3A: Kho Đề & Thứ tự Câu 1..N -->
+    <div id="tc-pane-exams">
+      <div class="split">
+        <aside class="split-left">
+          <div class="split-filter">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong style="font-family:var(--font-num); font-size:0.82rem;">DANH SÁCH BỘ ĐỀ</strong>
+              <button class="btn btn-primary btn-sm" onclick="App.openExamStudio(null)">+ Tạo đề từ đầu</button>
+            </div>
+            <input type="text" id="tex-kw" placeholder="🔍 Tìm tên đề thi..." oninput="App.renderTeacherExams()" />
+            <div class="form-grid-2" style="gap:6px;">
+              <select id="tex-grade" onchange="App.renderTeacherExams()" style="min-height:36px; padding:5px 8px; font-size:0.8rem;">
+                <option value="">Tất cả Khối</option>
+                <option value="K1">Khối 1</option><option value="K2">Khối 2</option><option value="K3">Khối 3</option><option value="K4">Khối 4</option><option value="K5">Khối 5</option>
+              </select>
+              <select id="tex-sub" onchange="App.renderTeacherExams()" style="min-height:36px; padding:5px 8px; font-size:0.8rem;">
+                <option value="">Tất cả Môn</option>
+                <option value="TOAN">Toán</option><option value="TV">Tiếng Việt</option><option value="TA">Tiếng Anh</option><option value="KNS">Kỹ năng sống</option>
+              </select>
+            </div>
+          </div>
+          <div class="split-list" id="tc-exam-list"></div>
+        </aside>
+        <div class="split-right" id="tc-exam-detail"></div>
+      </div>
+    </div>
+
+    <!-- 3B: Kho Câu hỏi -->
+    <div id="tc-pane-bank" class="container hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
-            <h2 class="card-title" style="margin:0;">Kho 1: Ngân hàng Câu hỏi (Mã hóa độc lập • 9 Dạng • Nén ảnh WebP)</h2>
-            <div class="brand-sub">Tích chọn nhiều câu để ghép thành Đề thi mới hoặc thêm vào Đề có sẵn.</div>
+            <h2 class="card-title" style="margin:0;">Ngân hàng Câu hỏi</h2>
+            <div class="brand-sub">Lọc câu hỏi theo Khối, Môn, Chủ đề hoặc tích chọn nhiều câu để ghép thành đề mới.</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <input type="file" id="excel-import-file" accept=".xlsx,.xls" class="hidden" onchange="App.handleImportExcel(this)" />
-            <button class="btn btn-ghost btn-sm" onclick="App.downloadImportTemplate()">📄 Tải mẫu Excel</button>
-            <button class="btn btn-accent btn-sm" onclick="document.getElementById('excel-import-file').click()">📥 Nhập từ Excel</button>
-            <button class="btn btn-primary btn-sm" onclick="App.openQuestionModal(null)">+ Soạn câu hỏi mới</button>
+            <button class="btn btn-ghost btn-sm" onclick="App.downloadImportTemplate()">📄 Tải file mẫu Excel</button>
+            <button class="btn btn-accent btn-sm" onclick="document.getElementById('excel-import-file').click()">📥 Nhập Excel</button>
+            <button class="btn btn-primary btn-sm" onclick="App.openSingleQuestionStudio(null)">+ Soạn câu hỏi mới</button>
           </div>
         </div>
 
         <div class="filter-bar">
-          <input type="text" id="tbf-kw" placeholder="🔍 Tìm mã câu, nội dung, chuyên đề..." oninput="App.renderTeacherBank()" />
+          <input type="text" id="tbf-kw" placeholder="🔍 Tìm nội dung câu hỏi, chủ đề..." oninput="App.renderTeacherBank()" />
           <select id="tbf-grade" onchange="App.renderTeacherBank()">
             <option value="">Tất cả Khối</option>
             <option value="K1">Khối 1</option><option value="K2">Khối 2</option><option value="K3">Khối 3</option><option value="K4">Khối 4</option><option value="K5">Khối 5</option>
           </select>
           <select id="tbf-sub" onchange="App.renderTeacherBank()">
             <option value="">Tất cả Môn</option>
-            <option value="TOAN">TOAN</option><option value="TV">TV</option><option value="TA">TA</option><option value="KNS">KNS</option>
+            <option value="TOAN">Toán Tiếng Việt</option><option value="TV">Tiếng Việt</option><option value="TA">Tiếng Anh</option><option value="KNS">Kỹ năng sống</option>
           </select>
-          <select id="tbf-diff" onchange="App.renderTeacherBank()">
-            <option value="">Mức độ</option><option value="M1">M1</option><option value="M2">M2</option><option value="M3">M3</option>
+          <select id="tbf-topic" onchange="App.renderTeacherBank()">
+            <option value="">Tất cả Chủ đề</option>
           </select>
           <select id="tbf-type" onchange="App.renderTeacherBank()">
-            <option value="">Tất cả 9 dạng</option>
-            <option value="mcq">MCQ</option><option value="tf">Đúng/Sai</option><option value="fill">Điền khuyết</option>
+            <option value="">Tất cả dạng câu</option>
+            <option value="mcq">Trắc nghiệm MCQ</option><option value="tf">Đúng – Sai</option><option value="fill">Điền khuyết</option>
             <option value="word_bank">Chọn từ điền</option><option value="match">Nối 2 cột</option><option value="order">Sắp xếp câu</option>
             <option value="group">Phân loại nhóm</option><option value="pair_grid">Violympic: Tìm cặp</option><option value="order_grid">Violympic: Tăng dần</option>
           </select>
@@ -195,8 +203,8 @@
         <div class="bulk-bar hidden" id="tc-bulk-bar">
           <strong style="font-family:var(--font-num); color:var(--primary-dark);">✔ Đã chọn <span id="tc-sel-cnt">0</span> câu hỏi</strong>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-accent btn-sm" onclick="App.openCreateExamModal(true)">✨ Ghép thành Đề MỚI</button>
-            <button class="btn btn-blue-soft btn-sm" onclick="App.openAddSelToExamModal()">➕ Thêm vào Đề ĐÃ CÓ</button>
+            <button class="btn btn-accent btn-sm" onclick="App.openCreateExamModal(true)">✨ Ghép thành Đề mới</button>
+            <button class="btn btn-blue-soft btn-sm" onclick="App.openAddSelToExamModal()">➕ Thêm vào Đề đã có</button>
             <button class="btn btn-ghost btn-sm" onclick="App.clearBankSel()">Bỏ chọn</button>
           </div>
         </div>
@@ -206,7 +214,7 @@
             <thead>
               <tr>
                 <th style="width:36px;"><input type="checkbox" id="tbf-all" onchange="App.toggleAllBankSel(this.checked)" /></th>
-                <th>Mã câu hỏi</th><th>Khối / Môn</th><th>Dạng &amp; Mức độ</th><th>Nội dung &amp; Chuyên đề</th><th>Đang dùng ở Đề</th><th>Thao tác</th>
+                <th>Khối / Môn</th><th>Dạng &amp; Mức độ</th><th>Nội dung câu hỏi &amp; Chủ đề</th><th>Đang nằm trong Đề</th><th>Thao tác</th>
               </tr>
             </thead>
             <tbody id="tc-bank-tbody"></tbody>
@@ -215,33 +223,16 @@
       </div>
     </div>
 
-    <!-- 3B: Kho 2 - Kho Đề & Thứ tự Câu 1, 2, 3 -->
-    <div id="tc-pane-exams" class="hidden">
-      <div class="split">
-        <aside class="split-left">
-          <div class="split-filter">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-family:var(--font-num); font-size:0.8rem;">KHO ĐỀ THI (MÃ ĐỀ)</strong>
-              <button class="btn btn-primary btn-sm" onclick="App.openCreateExamModal(false)">+ Mã đề mới</button>
-            </div>
-            <input type="text" id="tex-kw" placeholder="🔍 Tìm mã đề, tên đề..." oninput="App.renderTeacherExams()" />
-          </div>
-          <div class="split-list" id="tc-exam-list"></div>
-        </aside>
-        <div class="split-right" id="tc-exam-detail"></div>
-      </div>
-    </div>
-
-    <!-- 3C: Kho 3 - Khóa học & Chủ đề -->
+    <!-- 3C: Khóa học & Chủ đề -->
     <div id="tc-pane-courses" class="hidden">
       <div class="split">
         <aside class="split-left">
           <div class="split-filter">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-family:var(--font-num); font-size:0.8rem;">KHÓA HỌC &amp; LỚP</strong>
+              <strong style="font-family:var(--font-num); font-size:0.82rem;">KHÓA HỌC &amp; LỚP</strong>
               <button class="btn btn-primary btn-sm" onclick="App.openCreateCourseModal()">+ Khóa mới</button>
             </div>
-            <div class="brand-sub">Chia Chủ đề và gắn Mã đề vào từng chủ đề.</div>
+            <div class="brand-sub">Tổ chức chủ đề và gắn bộ đề cho học sinh làm bài.</div>
           </div>
           <div class="split-list" id="tc-course-list"></div>
         </aside>
@@ -249,16 +240,16 @@
       </div>
     </div>
 
-    <!-- 3D: Quản lý Lớp học -->
+    <!-- 3D: Lớp học -->
     <div id="tc-pane-classes" class="container hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
-            <h2 class="card-title" style="margin:0;">Quản lý Lớp học &amp; Học sinh phụ trách</h2>
-            <div class="brand-sub">Tạo lớp, tạo tài khoản học sinh trực tiếp vào lớp (hạn TK học sinh không vượt quá hạn của Giáo viên).</div>
+            <h2 class="card-title" style="margin:0;">Quản lý Lớp học &amp; Học sinh</h2>
+            <div class="brand-sub">Tạo lớp học và cấp tài khoản cho học sinh thuộc lớp mình phụ trách.</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-blue-soft btn-sm" onclick="App.openClassStudentModal()">+ Tạo HS vào lớp</button>
+            <button class="btn btn-blue-soft btn-sm" onclick="App.openClassStudentModal()">+ Thêm Học sinh vào lớp</button>
             <button class="btn btn-primary btn-sm" onclick="App.createClassPrompt()">+ Tạo Lớp mới</button>
           </div>
         </div>
@@ -271,8 +262,8 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
-            <h2 class="card-title" style="margin:0;">Bảng điểm tự chấm 100% (Phạm vi đề của bạn)</h2>
-            <div class="brand-sub">Xuất thẳng bảng điểm lớp ra file Excel (.xlsx) để lưu sổ điểm.</div>
+            <h2 class="card-title" style="margin:0;">Bảng điểm &amp; Kết quả học sinh</h2>
+            <div class="brand-sub">Kết quả tự chấm đầy đủ theo từng bài thi và bài tập.</div>
           </div>
           <button class="btn btn-primary btn-sm" onclick="App.exportTeacherScoresExcel()">⬇ Xuất bảng điểm Excel</button>
         </div>
@@ -281,24 +272,71 @@
     </div>
   </section>
 
-  <!-- ================= 4. PHÂN HỆ ADMIN ================= -->
+  <!-- ================= 4. TRÌNH SOẠN ĐỀ TRỰC QUAN (EXAM STUDIO KIỂU WAYGROUND / QUIZIZZ) ================= -->
+  <section id="scr-studio" class="studio-screen hidden">
+    <header class="studio-topbar">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="btn btn-ghost btn-sm" onclick="App.closeExamStudio()">← Quay lại</button>
+        <strong style="font-family:var(--font); font-size:1rem; color:var(--primary-dark);" id="st-studio-mode-label">Soạn đề mới</strong>
+      </div>
+
+      <div class="studio-meta-inputs" id="studio-exam-meta-bar">
+        <input type="text" id="st-ex-title" class="studio-title-input" placeholder="Nhập tên đề thi (VD: Đề ôn luyện Toán Lớp 3 - Tuần 17)..." />
+        <select id="st-ex-grade" class="studio-meta-select">
+          <option value="K1">Khối 1</option><option value="K2">Khối 2</option><option value="K3" selected>Khối 3</option><option value="K4">Khối 4</option><option value="K5">Khối 5</option>
+        </select>
+        <select id="st-ex-sub" class="studio-meta-select">
+          <option value="TOAN">Toán</option><option value="TV">Tiếng Việt</option><option value="TA">Tiếng Anh</option><option value="KNS">Kỹ năng sống</option>
+        </select>
+        <input type="number" id="st-ex-dur" class="studio-meta-num" value="20" min="0" title="Thời gian làm bài (phút)" />
+        <span class="brand-sub">phút</span>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-blue-soft btn-sm" onclick="App.previewCurrentStudioQuestion()">👁 Xem như Học sinh</button>
+        <button class="btn btn-primary btn-sm" id="st-save-btn" onclick="App.saveStudioWork()">💾 Lưu &amp; Hoàn tất Đề</button>
+      </div>
+    </header>
+
+    <div class="studio-body" id="studio-body-grid">
+      <!-- Cột trái: Danh sách Câu 1, Câu 2, Câu 3... -->
+      <aside class="studio-sidebar" id="studio-sidebar">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-family:var(--font-num); font-size:0.8rem;">CÁC CÂU TRONG ĐỀ (<span id="st-q-total">1</span>)</strong>
+          <span class="badge b-green" id="st-pts-total">10đ</span>
+        </div>
+        <div class="studio-slide-list" id="studio-slide-list"></div>
+        <div style="display:flex; flex-direction:column; gap:7px; margin-top:4px;">
+          <button class="btn btn-primary btn-sm" style="width:100%;" onclick="App.studioAddBlankQuestion()">+ Thêm câu hỏi mới</button>
+          <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="App.openPickBankModal(true)">📥 Nhặt thêm từ Kho câu</button>
+        </div>
+      </aside>
+
+      <!-- Khu vực soạn thảo trực quan kiểu Wayground / Quizizz -->
+      <div class="studio-canvas-wrap">
+        <div class="studio-canvas" id="studio-canvas"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 5. PHÂN HỆ QUẢN TRỊ VIÊN (ADMIN) ================= -->
   <section id="scr-admin" class="bg-radial-soft hidden" style="min-height:100dvh;">
     <header class="topbar">
       <div class="brand">
         <div class="brand-symbol">🛡</div>
         <div class="brand-text">
-          <div class="brand-name">Quản trị Hệ thống (Admin)</div>
-          <div class="brand-sub" id="ad-user-meta">Toàn quyền tài khoản • Bán khóa học • Giám sát</div>
+          <div class="brand-name">Quản trị Hệ thống</div>
+          <div class="brand-sub" id="ad-user-meta">Quản trị viên</div>
         </div>
       </div>
       <div class="topbar-actions">
         <div class="sub-nav">
-          <button class="sub-tab active" id="ad-tab-users" onclick="App.switchAdminTab('users')">👥 Tài khoản &amp; Bán khóa</button>
+          <button class="sub-tab active" id="ad-tab-users" onclick="App.switchAdminTab('users')">👥 Tài khoản &amp; Khóa học</button>
           <button class="sub-tab" id="ad-tab-config" onclick="App.switchAdminTab('config')">⚙ Cấu hình &amp; Danh mục</button>
-          <button class="sub-tab" id="ad-tab-audit" onclick="App.switchAdminTab('audit')">🛡 Nhật ký bảo mật</button>
+          <button class="sub-tab" id="ad-tab-audit" onclick="App.switchAdminTab('audit')">🛡 Nhật ký hoạt động</button>
         </div>
         <button class="btn btn-ghost btn-sm" onclick="App.enterRoleScreen('TEACHER')">👩‍🏫 Kho Học liệu</button>
-        <button class="btn btn-accent btn-sm" onclick="App.openBatchModal()">⚡ Tạo lô bán khóa</button>
+        <button class="btn btn-accent btn-sm" onclick="App.openBatchModal()">⚡ Tạo lô tài khoản bán khóa</button>
         <button class="btn btn-danger-soft btn-sm" onclick="App.logout()">Đăng xuất</button>
       </div>
     </header>
@@ -308,11 +346,11 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
-            <h2 class="card-title" style="margin:0;">Quản lý Tài khoản (Admin / Teacher / User) &amp; Quyền Khóa trả phí</h2>
-            <div class="brand-sub">Khóa tài khoản sẽ đá phiên đăng nhập ngay lập tức trên Apps Script.</div>
+            <h2 class="card-title" style="margin:0;">Quản lý Tài khoản &amp; Kích hoạt Khóa học</h2>
+            <div class="brand-sub">Tạo, khóa, gia hạn tài khoản và mở quyền khóa học cho từng học sinh.</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-blue-soft btn-sm" onclick="App.openGrantCourseModal()">🎓 Cấp quyền khóa lẻ</button>
+            <button class="btn btn-blue-soft btn-sm" onclick="App.openGrantCourseModal()">🎓 Kích hoạt khóa lẻ</button>
             <button class="btn btn-primary btn-sm" onclick="App.openUserModal(null)">+ Tạo tài khoản</button>
           </div>
         </div>
@@ -322,23 +360,23 @@
 
     <div id="ad-pane-config" class="container hidden">
       <div class="card">
-        <h2 class="card-title">Cấu hình Thương hiệu &amp; Bảo mật Hệ thống</h2>
+        <h2 class="card-title">Cấu hình Thương hiệu &amp; Bảo mật</h2>
         <div class="form-grid-2">
           <div><label class="fl">Tên trang web</label><input type="text" id="cfg-site-name" /></div>
-          <div><label class="fl">Đường dẫn Logo (URL)</label><input type="text" id="cfg-logo-url" placeholder="Để trống dùng biểu tượng lá xanh" /></div>
+          <div><label class="fl">Đường dẫn Logo (URL)</label><input type="text" id="cfg-logo-url" placeholder="Để trống dùng biểu tượng mặc định" /></div>
         </div>
-        <label class="fl">Thông tin liên hệ mua khóa học (Zalo / SĐT)</label>
+        <label class="fl">Thông tin liên hệ đăng ký khóa học (Zalo / SĐT)</label>
         <input type="text" id="cfg-buy-contact" />
         <div class="form-grid-2">
           <div><label class="fl">Ngưỡng cảnh báo đổi thiết bị/ngày</label><input type="number" id="cfg-switch-warn" min="2" max="20" /></div>
-          <div><label class="fl">Thời hạn mỗi phiên đăng nhập (giờ)</label><input type="number" id="cfg-ttl-hours" min="1" max="72" /></div>
+          <div><label class="fl">Thời hạn phiên đăng nhập (giờ)</label><input type="number" id="cfg-ttl-hours" min="1" max="72" /></div>
         </div>
-        <div style="margin-top:14px;"><button class="btn btn-primary" onclick="App.saveAdminConfig()">💾 Lưu cấu hình hệ thống</button></div>
+        <div style="margin-top:14px;"><button class="btn btn-primary" onclick="App.saveAdminConfig()">💾 Lưu cấu hình</button></div>
       </div>
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-          <h2 class="card-title" style="margin:0;">Danh mục Khối lớp &amp; Môn học (<code>Categories</code>)</h2>
+          <h2 class="card-title" style="margin:0;">Danh mục Khối lớp &amp; Môn học</h2>
           <button class="btn btn-primary btn-sm" onclick="App.addCategoryPrompt()">+ Thêm môn / khối</button>
         </div>
         <div class="table-wrap" id="ad-cat-table"></div>
@@ -347,15 +385,18 @@
 
     <div id="ad-pane-audit" class="container hidden">
       <div class="card">
-        <h2 class="card-title">Nhật ký Bảo mật &amp; Giao dịch Khóa học (<code>Audit_Logs</code>)</h2>
+        <h2 class="card-title">Nhật ký Bảo mật &amp; Giao dịch Khóa học</h2>
         <div class="table-wrap" id="ad-audit-table"></div>
       </div>
     </div>
   </section>
 
-  <!-- ================= MODALS DÙNG CHUNG ================= -->
+  <!-- ================= MODALS (2 TẦNG ĐỂ XEM TRƯỚC CÂU HỎI KHI ĐANG NHẶT CÂU) ================= -->
   <div class="modal-bg" id="modal-root" onclick="if(event.target===this) App.closeModal()">
     <div class="modal-box" id="modal-content"></div>
+  </div>
+  <div class="modal-bg layer-2" id="modal-preview-root" onclick="if(event.target===this) App.closePreviewModal()">
+    <div class="modal-box" id="modal-preview-content"></div>
   </div>
 
   <div class="loader-overlay" id="loader-overlay">
